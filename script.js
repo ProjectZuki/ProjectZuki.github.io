@@ -12,11 +12,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const TYPING_SPEED = 35; // ms per character for section titles (kept snappy)
     const MULTIWORD_TYPING_SPEED = 40; // ms per character for the multi-word name sequence (a bit slower)
-    const START_DELAY = 1000; // ms to wait after the element scrolls into view
+    const START_DELAY = 1000; // ms before the hero name sequence begins
     const TITLE_START_DELAY = 500; // ms to wait after the hero name sequence finishes
 
     // Runs the callback once, the first time the container scrolls into view
-    function onceVisible(containerId, callback, delay = START_DELAY) {
+    function onceVisible(containerId, callback, delay = 0) {
         const container = document.getElementById(containerId);
         if (!container) return;
 
@@ -68,12 +68,13 @@ document.addEventListener("DOMContentLoaded", () => {
         step();
     }
 
-    // Multi-word typing with backspace, ending on the final word without removing it
-    function setupMultiWordTyping(containerId, textSpanId, wordsArray, color, onComplete) {
+    // Multi-word typing with backspace, ending on the final word without removing it.
+    // Starts on load rather than on scroll so the chained title always runs.
+    function setupMultiWordTyping(textSpanId, wordsArray, color, onComplete) {
         const textElement = document.getElementById(textSpanId);
         if (!textElement) return;
 
-        onceVisible(containerId, () => {
+        setTimeout(() => {
             textElement.textContent = '';
             textElement.style.color = color;
 
@@ -93,11 +94,11 @@ document.addEventListener("DOMContentLoaded", () => {
                     }, 250); // delay before backspace
                 });
             })();
-        });
+        }, START_DELAY);
     }
 
     // Section titles start typing once the hero name sequence has finished
-    setupMultiWordTyping("name-title-container", "name-text", ["Performer", "Photographer", "Developer", "Engineer", "Willie Alcaraz"], accentColor, () => {
+    setupMultiWordTyping("name-text", ["Performer", "Photographer", "Developer", "Engineer", "Willie Alcaraz"], accentColor, () => {
         setupTitleAnimation("skills-title-container", "skills-title-text", "Tech Stack");
     });
 });
