@@ -1,21 +1,18 @@
 /**
  * @brief Script for williealcaraz.dev
  * 
- * Handles the typing animations for the hero name and section titles.
+ * Handles the hero tagline and section title typing animations.
  * 
  * @author Willie Alcaraz | [Project]Zuki
  */
 
-const accentColor = getComputedStyle(document.documentElement).getPropertyValue('--accent-color').trim();
-
 document.addEventListener("DOMContentLoaded", () => {
 
-    const TYPING_SPEED = 35; // ms per character for section titles (kept snappy)
-    const MULTIWORD_TYPING_SPEED = 40; // ms per character for the multi-word name sequence (a bit slower)
-    const START_DELAY = 1000; // ms before the hero name sequence begins
-    const TITLE_START_DELAY = 500; // ms to wait after the hero name sequence finishes
+    const TAGLINE_TYPING_SPEED = 28;
+    const TITLE_START_DELAY = 500;
+    const TAGLINE_TEXT = "Software Developer / Engineer · Las Vegas, Nevada";
+    const TITLE_START_OFFSET = Math.ceil(TAGLINE_TEXT.length * 0.65);
 
-    // Runs the callback once, the first time the container scrolls into view
     function onceVisible(containerId, callback, delay = 0) {
         const container = document.getElementById(containerId);
         if (!container) return;
@@ -32,18 +29,9 @@ document.addEventListener("DOMContentLoaded", () => {
         observer.observe(container);
     }
 
-    function setupTitleAnimation(containerId, textSpanId, fullText) {
-        const textElement = document.getElementById(textSpanId);
-        if (!textElement) return;
-
-        onceVisible(containerId, () => {
-            textElement.textContent = '';
-            typeText(fullText, textElement, TYPING_SPEED);
-        }, TITLE_START_DELAY);
-    }
-
     function typeText(text, el, speed, callback) {
         let i = 0;
+
         function step() {
             if (i < text.length) {
                 el.textContent += text.charAt(i);
@@ -53,54 +41,45 @@ document.addEventListener("DOMContentLoaded", () => {
                 callback();
             }
         }
+
         step();
     }
 
-    function backspaceText(el, speed, callback) {
-        function step() {
-            if (el.textContent.length > 0) {
-                el.textContent = el.textContent.slice(0, -1);
-                setTimeout(step, speed);
-            } else {
-                callback();
-            }
-        }
-        step();
-    }
-
-    // Multi-word typing with backspace, ending on the final word without removing it.
-    // Starts on load rather than on scroll so the chained title always runs.
-    function setupMultiWordTyping(textSpanId, wordsArray, color, onComplete) {
+    function setupTitleAnimation(containerId, textSpanId, fullText) {
         const textElement = document.getElementById(textSpanId);
         if (!textElement) return;
 
-        setTimeout(() => {
+        onceVisible(containerId, () => {
             textElement.textContent = '';
-            textElement.style.color = color;
-
-            let idx = 0;
-            (function runNext() {
-                typeText(wordsArray[idx], textElement, MULTIWORD_TYPING_SPEED, () => {
-                    if (idx === wordsArray.length - 1) {
-                        if (onComplete) onComplete();
-                        return;
-                    }
-
-                    setTimeout(() => {
-                        backspaceText(textElement, Math.max(25, TYPING_SPEED - 10), () => {
-                            idx++;
-                            setTimeout(runNext, 400); // delay before next word begins
-                        });
-                    }, 250); // delay before backspace
-                });
-            })();
-        }, START_DELAY);
+            typeText(fullText, textElement, TAGLINE_TYPING_SPEED);
+        }, TITLE_START_DELAY);
     }
 
-    // Section titles start typing once the hero name sequence has finished
-    setupMultiWordTyping("name-text", ["Performer", "Photographer", "Developer", "Engineer", "Willie Alcaraz"], accentColor, () => {
+    const taglineTextElement = document.getElementById("hero-tagline-text");
+    if (taglineTextElement) {
+        let titleAnimationStarted = false;
+
+        setTimeout(() => {
+            taglineTextElement.textContent = '';
+
+            let typedChars = 0;
+            const taglineInterval = setInterval(() => {
+                if (typedChars < TAGLINE_TEXT.length) {
+                    taglineTextElement.textContent += TAGLINE_TEXT.charAt(typedChars);
+                    typedChars++;
+
+                    if (!titleAnimationStarted && typedChars >= TITLE_START_OFFSET) {
+                        titleAnimationStarted = true;
+                        setupTitleAnimation("skills-title-container", "skills-title-text", "Tech Stack");
+                    }
+                } else {
+                    clearInterval(taglineInterval);
+                }
+            }, TAGLINE_TYPING_SPEED);
+        }, 600);
+    } else {
         setupTitleAnimation("skills-title-container", "skills-title-text", "Tech Stack");
-    });
+    }
 });
 
 /// **************************** EOF script.js **************************** ///
